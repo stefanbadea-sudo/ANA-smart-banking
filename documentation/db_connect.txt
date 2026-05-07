@@ -1,0 +1,8 @@
+postgresql with pgadmin
+
+name: Postgres Local
+adress: 127.0.0.1
+port: 5432
+maitenence database: postgres 
+usewrname: stefanbadea
+password: none

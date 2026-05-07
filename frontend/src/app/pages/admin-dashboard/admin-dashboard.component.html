@@ -1,0 +1,67 @@
+<div class="flex flex-col gap-6" *ngIf="stats">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-white">Prezentare generală</h1>
+      <p class="text-white/50 text-sm mt-0.5">Statistici agregate ale platformei ANA</p>
+    </div>
+    <div class="flex gap-3">
+      <div class="ana-card px-5 py-3 text-center">
+        <p class="text-xs font-semibold uppercase tracking-wider text-white/50">Total clienți</p>
+        <p class="text-3xl font-light text-white mt-1">{{ stats.totalClients }}</p>
+      </div>
+      <div class="ana-card px-5 py-3 text-center">
+        <p class="text-xs font-semibold uppercase tracking-wider text-white/50">Adoptare digitală</p>
+        <p class="text-3xl font-light text-emerald-400 mt-1">{{ stats.digitalAdoptionRate | number:'1.0-1' }}%</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Segment cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div *ngFor="let kv of stats.segments | keyvalue" class="ana-card p-5">
+      <p class="text-xs font-semibold uppercase tracking-wider text-white/50 mb-2">{{ kv.key }}</p>
+      <p class="text-3xl font-light text-blue-300">{{ $any(kv.value).count }}</p>
+      <p class="text-xs text-white/40 mb-3">utilizatori</p>
+      <div class="flex flex-col gap-2 pt-3" style="border-top: 1px solid var(--border)">
+        <div class="flex justify-between text-xs">
+          <span class="text-white/50">Sold mediu</span>
+          <span class="text-emerald-400 font-medium">${{ $any(kv.value).avgBalance | number:'1.0-0' }}</span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-white/50">Salariu mediu</span>
+          <span class="text-blue-300 font-medium">${{ $any(kv.value).avgSalary | number:'1.0-0' }}</span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-white/50">Cheltuieli medii</span>
+          <span class="text-rose-300 font-medium">${{ $any(kv.value).avgExpenses | number:'1.0-0' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="ana-card p-5">
+    <h2 class="text-white font-semibold mb-5">Evoluție financiară pe segment de vârstă</h2>
+    <div class="overflow-x-auto flex justify-center">
+      <ngx-charts-bar-vertical-2d
+        [view]="view"
+        [scheme]="colorScheme"
+        [results]="chartData"
+        [gradient]="gradient"
+        [xAxis]="showXAxis"
+        [yAxis]="showYAxis"
+        [legend]="showLegend"
+        [showXAxisLabel]="showXAxisLabel"
+        [showYAxisLabel]="showYAxisLabel"
+        [xAxisLabel]="xAxisLabel"
+        [yAxisLabel]="yAxisLabel">
+      </ngx-charts-bar-vertical-2d>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!stats" class="flex items-center justify-center h-64">
+  <div class="w-10 h-10 border-2 rounded-full animate-spin" style="border-color: var(--border-strong); border-top-color: var(--accent)"></div>
+</div>

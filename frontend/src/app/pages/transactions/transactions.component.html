@@ -1,0 +1,108 @@
+<div class="flex flex-col gap-6">
+
+  <!-- Header -->
+  <div>
+    <h1 class="text-2xl font-semibold text-white">Tranzacții</h1>
+    <p class="text-white/50 text-sm mt-0.5">Istoricul complet al activității contului tău</p>
+  </div>
+
+  <!-- Stats row -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="ana-card p-4">
+      <p class="text-xs text-white/50 uppercase tracking-wide font-semibold mb-1">Total intrări</p>
+      <p class="text-2xl font-light text-emerald-400">${{ totalIncome | number:'1.2-2' }}</p>
+    </div>
+    <div class="ana-card p-4">
+      <p class="text-xs text-white/50 uppercase tracking-wide font-semibold mb-1">Total ieșiri</p>
+      <p class="text-2xl font-light text-rose-400">${{ totalExpense | number:'1.2-2' }}</p>
+    </div>
+    <div class="ana-card p-4">
+      <p class="text-xs text-white/50 uppercase tracking-wide font-semibold mb-1">Luna aceasta · Intrări</p>
+      <p class="text-2xl font-light text-emerald-300">${{ thisMonthIncome | number:'1.2-2' }}</p>
+    </div>
+    <div class="ana-card p-4">
+      <p class="text-xs text-white/50 uppercase tracking-wide font-semibold mb-1">Luna aceasta · Ieșiri</p>
+      <p class="text-2xl font-light text-rose-300">${{ thisMonthExpense | number:'1.2-2' }}</p>
+    </div>
+  </div>
+
+  <!-- Main card -->
+  <div class="ana-card p-5">
+
+    <!-- Toolbar -->
+    <div class="flex flex-wrap items-center gap-3 mb-5">
+      <div class="flex items-center gap-2">
+        <button (click)="filterType='ALL'"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold transition-all border"
+          [ngClass]="filterType==='ALL' ? 'bg-blue-500/20 text-blue-300 border-blue-400/30' : 'border-white/10 text-white/40 hover:text-white/70'">
+          Toate
+        </button>
+        <button (click)="filterType='INCOME'"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold transition-all border"
+          [ngClass]="filterType==='INCOME' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' : 'border-white/10 text-white/40 hover:text-white/70'">
+          Intrări
+        </button>
+        <button (click)="filterType='EXPENSE'"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold transition-all border"
+          [ngClass]="filterType==='EXPENSE' ? 'bg-rose-500/20 text-rose-300 border-rose-400/30' : 'border-white/10 text-white/40 hover:text-white/70'">
+          Ieșiri
+        </button>
+      </div>
+
+      <input type="text" [(ngModel)]="searchText" placeholder="Caută descriere sau categorie..."
+        class="ana-input flex-1" style="min-width: 200px; max-width: 280px;" />
+
+      <select [(ngModel)]="sortBy" class="ana-input ml-auto" style="width: auto; min-width: 160px;">
+        <option value="date-desc">Cel mai recent</option>
+        <option value="date-asc">Cel mai vechi</option>
+        <option value="amount-desc">Sumă descrescătoare</option>
+        <option value="amount-asc">Sumă crescătoare</option>
+      </select>
+
+      <span class="text-xs text-white/40">{{ displayedTransactions.length }} / {{ transactions.length }}</span>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="flex justify-center py-12">
+      <div class="w-8 h-8 border-2 rounded-full animate-spin" style="border-color: var(--border-strong); border-top-color: var(--accent)"></div>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!loading && displayedTransactions.length === 0" class="text-center py-12 text-white/30">
+      Nicio tranzacție găsită.
+    </div>
+
+    <!-- Transaction list -->
+    <div *ngIf="!loading" class="flex flex-col gap-1.5">
+      <div *ngFor="let tx of displayedTransactions"
+           class="flex items-center justify-between px-4 py-3.5 rounded-xl transition-colors cursor-default"
+           style="border: 1px solid var(--border)"
+           onmouseover="this.style.background='var(--surface2)'"
+           onmouseout="this.style.background='transparent'">
+
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+               [ngClass]="tx.type === 'INCOME' ? 'bg-emerald-500/15' : 'bg-rose-500/15'">
+            <svg *ngIf="tx.type === 'INCOME'" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" />
+            </svg>
+            <svg *ngIf="tx.type === 'EXPENSE'" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-white text-sm font-medium">{{ tx.description }}</p>
+            <p class="text-xs mt-0.5" style="color: var(--text-muted)">
+              {{ tx.category || 'General' }} · {{ tx.createdAt | date:'dd MMM yyyy, HH:mm' }}
+            </p>
+          </div>
+        </div>
+
+        <p class="font-semibold text-sm flex-shrink-0 ml-4"
+           [ngClass]="tx.type === 'INCOME' ? 'text-emerald-400' : 'text-rose-400'">
+          {{ tx.type === 'INCOME' ? '+' : '-' }}${{ tx.amount | number:'1.2-2' }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,185 @@
+<div class="flex flex-col gap-6" *ngIf="customer">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold text-white">Bun venit, {{ customer.surname || 'Client' }}</h1>
+      <p class="text-white/50 text-sm mt-0.5">Iată ce s-a întâmplat cu contul tău astăzi</p>
+    </div>
+    <span class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full border"
+      [ngClass]="customer.segment === 'Premium' ? 'bg-yellow-400/15 text-yellow-300 border-yellow-400/30'
+               : customer.segment === 'At Risk'  ? 'bg-rose-400/15 text-rose-300 border-rose-400/30'
+               : customer.segment === 'Young Professional' ? 'bg-sky-400/15 text-sky-300 border-sky-400/30'
+               : 'bg-white/10 text-white/70 border-white/15'">
+      {{ customer.segment || 'Standard' }}
+    </span>
+  </div>
+
+  <!-- Top row -->
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+    <!-- Balance -->
+    <div class="xl:col-span-2 relative overflow-hidden rounded-2xl p-6 text-white"
+         style="background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%);">
+      <div class="absolute inset-0 opacity-20"
+           style="background: radial-gradient(circle at 80% 20%, #818cf8 0%, transparent 60%)"></div>
+      <p class="text-white/70 text-xs uppercase tracking-widest font-semibold mb-1 relative">Sold disponibil</p>
+      <h2 class="text-5xl font-light tracking-tight relative">${{ customer.balance | number:'1.2-2' }}</h2>
+      <div class="mt-6 flex items-center justify-between relative">
+        <div>
+          <p class="text-white/60 text-xs">Scor credit</p>
+          <p class="text-white font-semibold text-lg mt-0.5">{{ riskScore }}</p>
+        </div>
+        <span class="text-sm font-semibold px-3 py-1.5 rounded-full"
+          [ngClass]="riskLevelClass"
+          style="background: rgba(255,255,255,0.12)">
+          {{ riskLevelLabel }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Month income -->
+    <div class="ana-card p-5 flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <p class="text-xs text-white/50 font-semibold uppercase tracking-wide">Intrări luna aceasta</p>
+        <div class="w-8 h-8 rounded-xl bg-emerald-500/15 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" />
+          </svg>
+        </div>
+      </div>
+      <p class="text-3xl font-light text-emerald-400 mt-3">${{ thisMonthIncome | number:'1.2-2' }}</p>
+    </div>
+
+    <!-- Month expense -->
+    <div class="ana-card p-5 flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <p class="text-xs text-white/50 font-semibold uppercase tracking-wide">Ieșiri luna aceasta</p>
+        <div class="w-8 h-8 rounded-xl bg-rose-500/15 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+          </svg>
+        </div>
+      </div>
+      <p class="text-3xl font-light text-rose-400 mt-3">${{ thisMonthExpense | number:'1.2-2' }}</p>
+    </div>
+  </div>
+
+  <!-- Middle row -->
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+
+    <!-- Recent transactions -->
+    <div class="xl:col-span-2 ana-card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-white font-semibold">Tranzacții recente</h3>
+        <a routerLink="/transactions" class="text-xs font-medium transition-colors"
+           style="color: var(--accent)" onmouseover="this.style.opacity=0.75" onmouseout="this.style.opacity=1">
+          Vezi toate →
+        </a>
+      </div>
+      <div *ngIf="recentTransactions.length === 0" class="text-center py-8 text-white/30 text-sm">Nicio tranzacție.</div>
+      <div class="flex flex-col gap-1.5">
+        <div *ngFor="let tx of recentTransactions"
+             class="flex items-center justify-between px-4 py-3 rounded-xl transition-colors"
+             style="border: 1px solid var(--border)"
+             onmouseover="this.style.background='var(--surface2)'"
+             onmouseout="this.style.background='transparent'">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
+                 [ngClass]="tx.type === 'INCOME' ? 'bg-emerald-500/15' : 'bg-rose-500/15'">
+              <svg *ngIf="tx.type === 'INCOME'" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18"/>
+              </svg>
+              <svg *ngIf="tx.type === 'EXPENSE'" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-white text-sm font-medium">{{ tx.description }}</p>
+              <p class="text-xs mt-0.5" style="color: var(--text-muted)">{{ tx.createdAt | date:'dd MMM, HH:mm' }}</p>
+            </div>
+          </div>
+          <p class="font-semibold text-sm flex-shrink-0"
+             [ngClass]="tx.type === 'INCOME' ? 'text-emerald-400' : 'text-rose-400'">
+            {{ tx.type === 'INCOME' ? '+' : '-' }}${{ tx.amount | number:'1.2-2' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card + Products -->
+    <div class="flex flex-col gap-5">
+      <!-- Virtual card -->
+      <div class="ana-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-white font-semibold">Cardurile mele</h3>
+          <select [(ngModel)]="selectedCardId" class="ana-input" style="width: auto; padding: 4px 8px; font-size: 0.75rem;">
+            <option *ngFor="let card of cards" [value]="card.id">{{ card.label }}</option>
+          </select>
+        </div>
+        <div class="rounded-xl p-4 text-white bg-gradient-to-br border border-white/10" [ngClass]="selectedCard.color">
+          <p class="text-xs uppercase tracking-wide text-white/60">{{ selectedCard.network }}</p>
+          <p class="font-mono text-base tracking-widest mt-4">{{ selectedCard.maskedPan }}</p>
+          <p class="text-white/70 text-xs mt-3">{{ customer.surname || 'Account Holder' }}</p>
+        </div>
+      </div>
+
+      <!-- Products -->
+      <div class="ana-card p-5">
+        <h3 class="text-white font-semibold mb-3">Produse bancare</h3>
+        <div class="flex flex-col gap-2">
+          <div *ngFor="let product of bankingProducts"
+               class="flex items-center justify-between p-3 rounded-xl"
+               style="background: var(--surface2); border: 1px solid var(--border)">
+            <div>
+              <p class="text-white text-sm font-medium">{{ product.name }}</p>
+              <p class="text-xs mt-0.5" style="color: var(--text-muted)">{{ product.detail }}</p>
+            </div>
+            <span class="text-xs px-2 py-1 rounded-full font-medium flex-shrink-0 ml-3"
+              [ngClass]="product.status === 'Active' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'">
+              {{ product.status }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Nudges -->
+  <div class="ana-card p-5">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl flex items-center justify-center"
+             style="background: linear-gradient(135deg, #4f46e5, #7c3aed)">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+        </div>
+        <h3 class="text-white font-semibold">AI Financial Insights</h3>
+      </div>
+      <button (click)="generateNudge()" [disabled]="isGeneratingNudge"
+        class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white transition-all disabled:opacity-50"
+        style="background: var(--surface2); border: 1px solid var(--border-strong)">
+        <svg *ngIf="!isGeneratingNudge" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+        </svg>
+        <div *ngIf="isGeneratingNudge" class="w-4 h-4 border-2 rounded-full animate-spin" style="border-color: var(--border-strong); border-top-color: var(--accent)"></div>
+        Generează sfat
+      </button>
+    </div>
+    <div *ngIf="nudges.length === 0 && !isGeneratingNudge" class="text-center py-6 text-white/30 text-sm">
+      Apasă "Generează sfat" pentru recomandări personalizate.
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div *ngFor="let nudge of nudges" class="p-4 rounded-xl"
+           style="background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--accent)">
+        <p class="text-sm leading-relaxed text-white">"{{ nudge.content }}"</p>
+        <p class="text-xs mt-2" style="color: var(--text-subtle)">{{ nudge.createdAt | date:'dd MMM, HH:mm' }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!customer" class="flex items-center justify-center h-64">
+  <div class="w-10 h-10 border-2 rounded-full animate-spin" style="border-color: var(--border-strong); border-top-color: var(--accent)"></div>
+</div>

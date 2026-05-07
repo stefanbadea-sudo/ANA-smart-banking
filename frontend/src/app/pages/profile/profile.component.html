@@ -1,0 +1,140 @@
+<div class="flex flex-col gap-6" *ngIf="customer">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-white">Profilul meu</h1>
+      <p class="text-white/50 text-sm mt-0.5">Informații personale și setările contului</p>
+    </div>
+    <button *ngIf="!editMode" (click)="startEdit()"
+      class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all"
+      style="background: var(--surface2); border: 1px solid var(--border-strong); color: var(--text)">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+      </svg>
+      Editează profil
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- Avatar card -->
+    <div class="ana-card p-6 flex flex-col items-center text-center">
+      <div class="w-20 h-20 rounded-full flex items-center justify-center text-3xl font-bold text-white mb-4"
+           style="background: linear-gradient(135deg, #2563eb, #4f46e5)">
+        {{ (customer.surname || 'U')[0].toUpperCase() }}
+      </div>
+      <h2 class="text-white text-lg font-semibold">{{ customer.surname || 'Utilizator' }}</h2>
+      <p class="text-sm mt-1" style="color: var(--text-muted)">Client #{{ customer.externalCustomerId || customer.id }}</p>
+
+      <div class="w-full mt-5 pt-5 flex flex-col gap-3" style="border-top: 1px solid var(--border)">
+        <div class="flex justify-between text-sm">
+          <span style="color: var(--text-muted)">Sold curent</span>
+          <span class="text-emerald-400 font-semibold">${{ customer.balance | number:'1.2-2' }}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span style="color: var(--text-muted)">Scor credit</span>
+          <span class="text-white font-medium">{{ customer.creditScore || '—' }}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span style="color: var(--text-muted)">Segment</span>
+          <span class="text-blue-300 font-medium">{{ customer.segment || 'Standard' }}</span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span style="color: var(--text-muted)">Card de credit</span>
+          <span class="font-medium" [ngClass]="customer.hasCrCard ? 'text-emerald-400' : 'text-white/40'">
+            {{ customer.hasCrCard ? 'Da' : 'Nu' }}
+          </span>
+        </div>
+        <div class="flex justify-between text-sm">
+          <span style="color: var(--text-muted)">Produse active</span>
+          <span class="text-white font-medium">{{ customer.numOfProducts || 1 }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data card -->
+    <div class="ana-card p-6 lg:col-span-2">
+      <h3 class="text-white font-semibold mb-5">Date personale</h3>
+
+      <!-- View mode -->
+      <div *ngIf="!editMode" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1">
+          <span class="text-xs font-semibold uppercase tracking-wide text-white/40">Nume complet</span>
+          <span class="text-white">{{ customer.surname || '—' }}</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="text-xs font-semibold uppercase tracking-wide text-white/40">Vârstă</span>
+          <span class="text-white">{{ customer.age || '—' }} ani</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="text-xs font-semibold uppercase tracking-wide text-white/40">Gen</span>
+          <span class="text-white">{{ customer.gender || '—' }}</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="text-xs font-semibold uppercase tracking-wide text-white/40">Țară</span>
+          <span class="text-white">{{ customer.geography || '—' }}</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="text-xs font-semibold uppercase tracking-wide text-white/40">Salariu estimat anual</span>
+          <span class="text-white">${{ customer.estimatedSalary | number:'1.0-0' }}</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <span class="text-xs font-semibold uppercase tracking-wide text-white/40">Vechime cont (ani)</span>
+          <span class="text-white">{{ customer.tenure || '—' }}</span>
+        </div>
+      </div>
+
+      <!-- Edit mode -->
+      <div *ngIf="editMode" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wide text-white/40">Nume complet</span>
+          <input type="text" [(ngModel)]="draft.surname" class="ana-input" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wide text-white/40">Vârstă</span>
+          <input type="number" [(ngModel)]="draft.age" min="18" max="120" class="ana-input" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wide text-white/40">Gen</span>
+          <select [(ngModel)]="draft.gender" class="ana-input">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wide text-white/40">Țară</span>
+          <select [(ngModel)]="draft.geography" class="ana-input">
+            <option value="Romania">Romania</option>
+            <option value="France">France</option>
+            <option value="Germany">Germany</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5 sm:col-span-2">
+          <span class="text-xs font-semibold uppercase tracking-wide text-white/40">Salariu estimat anual ($)</span>
+          <input type="number" [(ngModel)]="draft.estimatedSalary" min="0" class="ana-input" />
+        </label>
+      </div>
+
+      <div *ngIf="editMode" class="flex gap-3 mt-5">
+        <button (click)="save()" [disabled]="saving"
+          class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50 transition-all"
+          style="background: linear-gradient(135deg, #2563eb, #4f46e5)">
+          {{ saving ? 'Se salvează...' : 'Salvează modificările' }}
+        </button>
+        <button (click)="cancelEdit()"
+          class="px-5 py-2.5 rounded-xl text-sm font-semibold transition-all"
+          style="background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border-strong)">
+          Anulează
+        </button>
+      </div>
+
+      <p *ngIf="saveSuccess" class="mt-3 text-xs text-emerald-400">{{ saveSuccess }}</p>
+      <p *ngIf="saveError" class="mt-3 text-xs text-rose-400">{{ saveError }}</p>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!customer" class="flex items-center justify-center h-64">
+  <div class="w-10 h-10 border-2 rounded-full animate-spin" style="border-color: var(--border-strong); border-top-color: var(--accent)"></div>
+</div>

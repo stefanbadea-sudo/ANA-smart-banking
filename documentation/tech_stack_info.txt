@@ -1,0 +1,9 @@
+backend
+
+java spring
+postresql
+flyway for data migration scripts
+
+frontend
+
+angular

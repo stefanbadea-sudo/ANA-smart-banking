@@ -1,0 +1,68 @@
+<div class="flex-grow flex items-center justify-center p-4">
+  <div class="bg-white/10 backdrop-blur-xl border border-white/20 p-8 rounded-2xl w-full max-w-md shadow-2xl transition-all">
+    <h2 class="text-3xl font-light text-white mb-6 text-center">
+      {{ isLoginMode ? 'Welcome back to ANA' : 'Join ANA' }}
+    </h2>
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+      
+      <div class="flex flex-col gap-1">
+        <label class="text-white/80 text-sm pl-1">Email</label>
+        <input type="email" formControlName="email" class="bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all" placeholder="your@email.com">
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-white/80 text-sm pl-1">Password</label>
+        <input type="password" formControlName="password" class="bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all" placeholder="••••••••">
+      </div>
+
+      <ng-container *ngIf="!isLoginMode">
+        <div class="flex flex-col gap-1">
+          <label class="text-white/80 text-sm pl-1">Full Name</label>
+          <input type="text" formControlName="surname" class="bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all" placeholder="John Doe">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1">
+            <label class="text-white/80 text-sm pl-1">Age</label>
+            <input type="number" formControlName="age" min="18" class="bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all" placeholder="28">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-white/80 text-sm pl-1">Gender</label>
+            <select formControlName="gender" class="bg-white/5 border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all">
+              <option value="Female" class="text-black">Female</option>
+              <option value="Male" class="text-black">Male</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label class="text-white/80 text-sm pl-1">Country / Geography</label>
+          <select formControlName="geography" class="bg-white/5 border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all">
+            <option value="Romania" class="text-black">Romania</option>
+            <option value="France" class="text-black">France</option>
+            <option value="Germany" class="text-black">Germany</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex flex-col gap-1">
+            <label class="text-white/80 text-sm pl-1">Estimated Annual Salary ($)</label>
+            <input type="number" formControlName="estimatedSalary" min="0" class="bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all" placeholder="45000">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label class="text-white/80 text-sm pl-1">Initial Deposit Balance ($)</label>
+            <input type="number" formControlName="balance" min="0" class="bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400/50 transition-all" placeholder="1500">
+          </div>
+        </div>
+      </ng-container>
+
+      <button type="submit" [disabled]="loginForm.invalid" class="mt-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white p-3 rounded-xl font-medium shadow-lg shadow-blue-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed transform hover:-translate-y-0.5">
+        {{ isLoginMode ? 'Sign In' : 'Sign Up' }}
+      </button>
+
+      <p class="text-center text-white/60 text-sm mt-4 cursor-pointer hover:text-white transition-colors" (click)="toggleMode()">
+        {{ isLoginMode ? "Don't have an account? Sign up" : 'Already have an account? Sign in' }}
+      </p>
+    </form>
+  </div>
+</div>

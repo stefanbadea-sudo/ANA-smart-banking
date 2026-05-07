@@ -1,0 +1,37 @@
+# ===== macOS =====
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+*.suo
+*.user
+
+# ===== Spring Boot / Maven =====
+anasmartbanking/target/
+anasmartbanking/.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# application-local.properties sau fisiere cu date sensibile
+anasmartbanking/src/main/resources/application-local.properties
+anasmartbanking/src/main/resources/application-secret.properties
+
+# ===== Angular =====
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.cache/
+
+# ===== Environment / secrete =====
+.env
+.env.*
+*.env
+
+

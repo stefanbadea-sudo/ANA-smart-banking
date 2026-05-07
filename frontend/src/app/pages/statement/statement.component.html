@@ -1,0 +1,102 @@
+<div class="flex flex-col gap-6">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-white">Extras de cont</h1>
+      <p class="text-white/50 text-sm mt-0.5">Generează și exportă istoricul tranzacțiilor pe o perioadă</p>
+    </div>
+    <button (click)="exportCSV()" [disabled]="filteredTransactions.length === 0"
+      class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-all disabled:opacity-40"
+      style="background: linear-gradient(135deg, #2563eb, #4f46e5)">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+      </svg>
+      Export CSV
+    </button>
+  </div>
+
+  <!-- Date filter -->
+  <div class="ana-card p-5">
+    <h3 class="text-white font-semibold mb-4">Perioadă de analiză</h3>
+    <div class="flex flex-wrap items-end gap-4">
+      <label class="flex flex-col gap-1.5">
+        <span class="text-xs text-white/50 font-semibold uppercase tracking-wide">De la</span>
+        <input type="date" [(ngModel)]="dateFrom" class="ana-input" style="width: 180px;" />
+      </label>
+      <label class="flex flex-col gap-1.5">
+        <span class="text-xs text-white/50 font-semibold uppercase tracking-wide">Până la</span>
+        <input type="date" [(ngModel)]="dateTo" class="ana-input" style="width: 180px;" />
+      </label>
+    </div>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="ana-card p-5">
+      <p class="text-xs text-white/50 uppercase tracking-wide font-semibold mb-1">Intrări în perioadă</p>
+      <p class="text-3xl font-light text-emerald-400">${{ periodIncome | number:'1.2-2' }}</p>
+    </div>
+    <div class="ana-card p-5">
+      <p class="text-xs text-white/50 uppercase tracking-wide font-semibold mb-1">Ieșiri în perioadă</p>
+      <p class="text-3xl font-light text-rose-400">${{ periodExpense | number:'1.2-2' }}</p>
+    </div>
+    <div class="ana-card p-5">
+      <p class="text-xs text-white/50 uppercase tracking-wide font-semibold mb-1">Balanță netă</p>
+      <p class="text-3xl font-light"
+         [ngClass]="(periodIncome - periodExpense) >= 0 ? 'text-emerald-300' : 'text-rose-300'">
+        {{ (periodIncome - periodExpense) >= 0 ? '+' : '' }}${{ (periodIncome - periodExpense) | number:'1.2-2' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Transaction table -->
+  <div class="ana-card p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-white font-semibold">Detaliu tranzacții</h3>
+      <span class="text-xs text-white/40">{{ filteredTransactions.length }} înregistrări</span>
+    </div>
+
+    <div *ngIf="loading" class="flex justify-center py-10">
+      <div class="w-8 h-8 border-2 rounded-full animate-spin" style="border-color: var(--border-strong); border-top-color: var(--accent)"></div>
+    </div>
+
+    <div *ngIf="!loading && filteredTransactions.length === 0" class="text-center py-10 text-white/30 text-sm">
+      Nicio tranzacție în perioada selectată.
+    </div>
+
+    <div *ngIf="!loading && filteredTransactions.length > 0" class="overflow-x-auto rounded-xl" style="border: 1px solid var(--border)">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr style="background: var(--surface2); border-bottom: 1px solid var(--border)">
+            <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Data</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Descriere</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Categorie</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Tip</th>
+            <th class="text-right px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Sumă</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tx of filteredTransactions"
+              style="border-bottom: 1px solid var(--border); transition: background 0.1s"
+              onmouseover="this.style.background='var(--surface2)'"
+              onmouseout="this.style.background='transparent'">
+            <td class="px-4 py-3 text-white/60 text-xs whitespace-nowrap">{{ tx.createdAt | date:'dd MMM yyyy' }}</td>
+            <td class="px-4 py-3 text-white text-sm">{{ tx.description }}</td>
+            <td class="px-4 py-3 text-xs text-white/50">{{ tx.category || '—' }}</td>
+            <td class="px-4 py-3">
+              <span class="text-xs px-2 py-1 rounded-full font-medium"
+                [ngClass]="tx.type === 'INCOME' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'">
+                {{ tx.type === 'INCOME' ? 'Intrare' : 'Ieșire' }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-right font-semibold text-sm"
+                [ngClass]="tx.type === 'INCOME' ? 'text-emerald-400' : 'text-rose-400'">
+              {{ tx.type === 'INCOME' ? '+' : '-' }}${{ tx.amount | number:'1.2-2' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

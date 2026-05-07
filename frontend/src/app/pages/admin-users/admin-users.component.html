@@ -1,0 +1,116 @@
+<div class="flex flex-col gap-6">
+
+  <div>
+    <h1 class="text-2xl font-semibold text-white">Gestionare utilizatori</h1>
+    <p class="text-white/50 text-sm mt-0.5">Administrează conturile clienților platformei ANA</p>
+  </div>
+
+  <div class="ana-card p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <span class="text-xs text-white/40">{{ filteredUsers.length }} utilizatori</span>
+      <input type="text" placeholder="Caută după email sau nume..." [(ngModel)]="userSearch"
+        (input)="applyUserFilter(userSearch)" (keyup.enter)="lookupUserOnEnter()"
+        class="ana-input" style="width: 260px;" />
+    </div>
+    <p *ngIf="userLookupError" class="text-xs text-rose-400 mb-3">{{ userLookupError }}</p>
+    <p *ngIf="userLookupInfo" class="text-xs text-emerald-400 mb-3">{{ userLookupInfo }}</p>
+
+    <div *ngIf="loading" class="flex justify-center py-12">
+      <div class="w-8 h-8 border-2 rounded-full animate-spin" style="border-color: var(--border-strong); border-top-color: var(--accent)"></div>
+    </div>
+
+    <div *ngIf="!loading" class="overflow-x-auto rounded-xl" style="border: 1px solid var(--border)">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr style="background: var(--surface2); border-bottom: 1px solid var(--border)">
+            <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Email</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Nume</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Sold</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Segment</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Rol</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Status</th>
+            <th class="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide text-white/40">Acțiuni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of filteredUsers"
+              style="border-bottom: 1px solid var(--border); transition: background 0.1s"
+              onmouseover="this.style.background='var(--surface2)'"
+              onmouseout="this.style.background='transparent'">
+            <td class="px-4 py-3 text-white text-sm">{{ user.email }}</td>
+            <td class="px-4 py-3 text-white/70 text-sm">{{ user.surname || '—' }}</td>
+            <td class="px-4 py-3 text-emerald-400 font-medium text-sm">{{ user.balance | currency:'USD' }}</td>
+            <td class="px-4 py-3">
+              <span class="text-xs px-2 py-1 rounded-full"
+                [ngClass]="user.segment === 'Premium' ? 'bg-yellow-400/15 text-yellow-300'
+                          : user.segment === 'At Risk' ? 'bg-rose-400/15 text-rose-300'
+                          : 'bg-blue-400/15 text-blue-300'">
+                {{ user.segment || '—' }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-white/50 text-sm">{{ user.role || '—' }}</td>
+            <td class="px-4 py-3">
+              <span class="text-xs px-2 py-1 rounded-full font-medium"
+                [ngClass]="user.isActiveMember ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'">
+                {{ user.isActiveMember ? 'Activ' : 'Inactiv' }}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex gap-2">
+                <button (click)="startEdit(user)"
+                  class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+                  style="background: var(--accent-soft); color: var(--accent)">
+                  Editează
+                </button>
+                <button (click)="toggleStatus(user)"
+                  class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+                  [ngClass]="user.isActiveMember ? 'bg-rose-500/15 text-rose-300 hover:bg-rose-500/25' : 'bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'">
+                  {{ user.isActiveMember ? 'Suspendă' : 'Activează' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Edit form -->
+    <div *ngIf="editingUser" class="mt-5 p-5 rounded-2xl" style="background: var(--surface2); border: 1px solid var(--border-strong)">
+      <h3 class="text-white font-semibold mb-4">Editare: {{ editingUser.email }}</h3>
+      <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs text-white/50 font-semibold uppercase tracking-wide">Email</span>
+          <input type="email" [(ngModel)]="editingUser.email" class="ana-input" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs text-white/50 font-semibold uppercase tracking-wide">Rol</span>
+          <input type="text" [(ngModel)]="editingUser.role" class="ana-input" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs text-white/50 font-semibold uppercase tracking-wide">Segment</span>
+          <input type="text" [(ngModel)]="editingUser.segment" class="ana-input" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs text-white/50 font-semibold uppercase tracking-wide">Sold</span>
+          <input type="number" [(ngModel)]="editingUser.balance" class="ana-input" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs text-white/50 font-semibold uppercase tracking-wide">Vârstă</span>
+          <input type="number" [(ngModel)]="editingUser.age" class="ana-input" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs text-white/50 font-semibold uppercase tracking-wide">Geografie</span>
+          <input type="text" [(ngModel)]="editingUser.geography" class="ana-input" />
+        </label>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button (click)="saveUser()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white"
+          style="background: linear-gradient(135deg, #2563eb, #4f46e5)">Salvează</button>
+        <button (click)="cancelEdit()" class="px-5 py-2.5 rounded-xl text-sm font-semibold"
+          style="background: var(--surface); color: var(--text-muted); border: 1px solid var(--border-strong)">Anulează</button>
+      </div>
+      <p *ngIf="editSuccess" class="mt-2 text-xs text-emerald-400">{{ editSuccess }}</p>
+      <p *ngIf="editError" class="mt-2 text-xs text-rose-400">{{ editError }}</p>
+    </div>
+  </div>
+</div>

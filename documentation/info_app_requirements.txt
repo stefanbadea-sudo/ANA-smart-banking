@@ -1,0 +1,296 @@
+Aceasta este o structură detaliată pentru **Specificațiile de Cerințe Tehnice și Funcționale** ale proiectului **ANA (Smart Banking System)**, bazată pe imaginile furnizate și setul de date Kaggle.
+
+---
+
+## 1. Arhitectura Tehnologică (Tech Stack)
+
+Sistemul este conceput ca o aplicație distribuită, utilizând următoarele tehnologii:
+
+*   **Backend:** Java 17+ cu **Spring Boot** (Spring Security, Spring Data JPA, Spring Web).
+*   **Bază de Date:** **PostgreSQL** pentru persistență.
+*   **Migrare Date:** **Flyway** pentru gestionarea versiunilor schemei de baze de date.
+*   **Frontend:** **Angular** pentru interfața de administrare și simulatorul de client.
+*   **Integrare AI:** API extern (**OpenAI**) pentru generarea de "nudges" (recomandări).
+*   **Sursă Date:** Dataset Kaggle (*Bank Customer Churn*) pentru popularea profilurilor și analiză.
+
+---
+
+## 2. Analiza Datelor (Mapping Dataset Kaggle)
+
+Pentru ca platforma ANA să funcționeze, mapăm câmpurile din dataset-ul de Churn pe funcționalitățile UI observate:
+
+| Câmp Dataset | Utilizare în Aplicație (UI/Logic) |
+| :--- | :--- |
+| `CustomerId` | Identificator unic (PK) în baza de date PostgreSQL. |
+| `Surname` | Afișat în secțiunea "Gestionare Utilizatori". |
+| `Age` | **Critic:** Folosit pentru segmentarea automată (Studenți, Tineri, Adulți, Seniori). |
+| `Balance` | Afișat în Dashboard ca "Sold mediu" sau "Sold curent". |
+| `EstimatedSalary` | Mapat ca "Venit Lunar" (estimat prin $/12$). |
+| `IsActiveMember` | Indicator pentru "Clienți Digitali" sau scor de activitate. |
+| `Exited` | Folosit de Admin pentru a identifica segmentele la risc (Scor de Risc). |
+| `Geography` | Filtru în Dashboard pentru statistici regionale. |
+
+---
+
+## 3. Cerințe Funcționale (Functional Requirements)
+
+### 3.1. Modulul Admin: Business Dashboard
+Pe baza imaginilor, acest modul trebuie să permită:
+
+*   **Vizualizare Statistici Segmente:**
+    *   Gruparea automată a utilizatorilor în 4 categorii: **Studenți** (18-25), **Tineri activi** (26-35), **Adulți stabili** (36-50), **Seniori activi** (51-65).
+    *   Calculul în timp real pentru: *Venit mediu*, *Sold mediu*, *Cheltuieli medii*.
+*   **Analiză Evolutivă:** Grafic (Line/Area chart) care compară Venitul vs. Soldul vs. Cheltuielile pe segmente de vârstă.
+*   **Gestiune Utilizatori (CRUD):**
+    *   Listarea tuturor clienților din baza de date.
+    *   Funcționalități de Căutare, Editare și Ștergere.
+    *   Vizualizarea detaliată a datelor de contact (Email, Telefon) și data creării contului.
+
+### 3.2. Modulul Client: Simulator Banking
+*   **Dashboard Personalizat:** Vizualizarea rapidă a soldului curent, cheltuielilor și veniturilor.
+*   **Istoric Tranzacții:** Listă cronologică a mișcărilor de fonduri (simulate sau reale).
+*   **Tranzacție Rapidă:** Fereastră modală pentru transfer de bani (necesită *Recipient Name* și *Amount*).
+*   **Asistent AI (ANA):** Secțiune dedicată pentru "Oferte personalizate" generate pe baza comportamentului (ex: "Ai un sold ridicat, vrei să investești?").
+
+---
+
+## 4. Cerințe Tehnice (Technical Requirements)
+
+### 4.1. Structura Bazei de Date (ERD)
+Vom utiliza Flyway pentru a crea tabelele:
+1.  **`users`**: Stochează credențialele și rolurile (Admin/Client).
+2.  **`customer_profiles`**: Extinde datele din Kaggle (CreditScore, Age, Tenure, etc.).
+3.  **`transactions`**: Jurnalul de transferuri (ID, Sumă, Tip, Timestamp, CustomerID).
+4.  **`ai_recommendations`**: Cache pentru nudges generate de AI pentru a reduce costurile API.
+
+### 4.2. Logica de Backend (Spring Boot)
+*   **Security:** Implementare JWT pentru autentificare. Rolurile `ROLE_ADMIN` și `ROLE_USER` vor segmenta accesul la API.
+*   **Service Layer:**
+    *   `StatisticsService`: Calculează agregatele pentru dashboard (medii, procente de adopție).
+    *   `AIService`: Trimite un prompt către OpenAI care include profilul financiar anonimizat și primește recomandări textuale.
+*   **Data Migration:** Scripturile Flyway (V1__init.sql, V2__populate_data.sql) vor încărca datele din CSV-ul Kaggle în PostgreSQL la prima rulare.
+
+### 4.3. Integrare Frontend (Angular)
+*   **State Management:** Utilizarea serviciilor Angular pentru a păstra datele utilizatorului logat.
+*   **Interfață:** Design modern (observat în screenshot-uri: "Glassmorphism" effect, carduri albe pe fundal gradient).
+*   **Charts:** Integrare cu biblioteci precum `Chart.js` sau `ngx-charts` pentru redarea graficelor de evoluție.
+
+---
+
+## 5. Structura de Analiză pe Baza Datelor
+
+Pentru a transforma dataset-ul brut într-o aplicație inteligentă, backend-ul trebuie să proceseze următoarele:
+
+> **Analiza Churn vs. Nudges:**
+> Dacă un client are `Exited = 0` dar `IsActiveMember = 0` și un `Balance` scăzut, sistemul ANA va genera automat un "nudge" de retenție, considerând că acest client este într-o zonă de risc de abandon.
+
+
+
+### Indicatori de Performanță (KPIs) în Dashboard:
+*   **Adopție Digitală:** Calculată ca $\frac{\text{Membri Activi}}{\text{Total Clienți}} \times 100$.
+*   **Scor Digital Mediu:** Un index compus din `HasCrCard`, `IsActiveMember` și `NumOfProducts`.
+
+---
+
+Ai nevoie de ajutor cu scrierea scriptului de migrare Flyway sau cu structura DTO-urilor pentru Spring Boot?
+
+Vrei profunzime? Trecem la nivelul de arhitect de sistem. Pentru a construi **ANA**, nu avem nevoie doar de cod, ci de o corelare matematică între dataset-ul de Churn (Kaggle) și interfața grafică pe care ai prezentat-o.
+
+Iată documentația completă, schema bazei de date și prompt-ul "master" pentru generarea codului.
+
+---
+
+## 1. Schema Bazei de Date (PostgreSQL + Flyway)
+
+Pentru ca aplicația să fie robustă, separăm datele de identitate (Auth) de datele financiare (Business).
+
+### Diagrama Entitate-Relație (Concept)
+*   **`users`**: Gestionarea accesului (Email, Parolă, Rol: ADMIN/USER).
+*   **`customers`**: Datele brute din Kaggle (CreditScore, Age, Balance, etc.).
+*   **`transactions`**: Jurnalul de activitate (necesar pentru graficele de "Cheltuieli" din UI).
+*   **`ai_recommendations`**: Stochează sfaturile generate de OpenAI pentru a nu apela API-ul la fiecare refresh (cost-saving).
+
+### Structura Tabelelor (SQL pentru Flyway)
+```sql
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(20) DEFAULT 'USER',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE customers (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id),
+    external_customer_id INTEGER UNIQUE, -- CustomerId din Kaggle
+    surname VARCHAR(100),
+    credit_score INTEGER,
+    geography VARCHAR(50),
+    gender VARCHAR(20),
+    age INTEGER,
+    tenure INTEGER,
+    balance DECIMAL(15, 2),
+    num_of_products INTEGER,
+    has_crcard BOOLEAN,
+    is_active_member BOOLEAN,
+    estimated_salary DECIMAL(15, 2),
+    is_exited BOOLEAN -- Coloana 'Exited' din dataset
+);
+
+CREATE TABLE transactions (
+    id SERIAL PRIMARY KEY,
+    customer_id INTEGER REFERENCES customers(id),
+    amount DECIMAL(15, 2),
+    transaction_type VARCHAR(20), -- 'INCOME' / 'EXPENSE'
+    description VARCHAR(255),
+    category VARCHAR(50), -- 'Shopping', 'Rent', 'Salary'
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+---
+
+## 2. Document de Explicații: Logica de Business
+
+### A. Segmentarea Automată (Cerința din Screenshot-ul Admin)
+Backend-ul trebuie să calculeze segmentele în funcție de coloana `age` din dataset:
+*   **Studenți:** $18 \le \text{Age} \le 25$
+*   **Tineri activi:** $26 \le \text{Age} \le 35$
+*   **Adulți stabili:** $36 \le \text{Age} \le 50$
+*   **Seniori activi:** $\text{Age} > 50$
+
+### B. Motorul de Nudges (Inteligența Artificială)
+Spre deosebire de o bancă clasică, ANA folosește datele de Churn. 
+*   **Logic:** Dacă `is_exited` este calculat ca fiind probabil (scor de risc mare), Backend-ul trimite un prompt către OpenAI: *"Clientul are 40 ani, balanță 0 și 1 produs. Generează un sfat financiar scurt pentru a-l reține în bancă."*
+*   **Afișare:** Sfatul apare în secțiunea "Oferte Personalizate" din UI-ul de Client.
+
+### C. Calculul Statisticilor "Live"
+*   **Adopție Digitală:** Procentul de utilizatori cu `is_active_member = true`.
+*   **Evoluție Venit/Sold:** Agregare lunară a tabelului `transactions`.
+
+---
+
+## 3. Prompt pentru Antigravity / AI Coding Assistant
+
+Copiind acest prompt, AI-ul va înțelege contextul complet al proiectului tău.
+
+> **Prompt:** 
+> "Acționează ca un Full-Stack Developer Senior. Generăm aplicația 'ANA - Smart Banking'.
+> 
+> **Tech Stack:** Java 17, Spring Boot 3, Spring Data JPA, PostgreSQL, Flyway, Angular 16+, Bootstrap/Tailwind.
+> 
+> **Context Date:** Folosim dataset-ul Kaggle 'Bank Customer Churn'. Modelează entitatea 'Customer' conform acestuia (CreditScore, Age, Balance, Exited, etc.).
+> 
+> **Cerințe Backend:**
+> 1. Creează un sistem de autentificare JWT cu două roluri: ADMIN și USER.
+> 2. Implementează un Endpoint `/api/admin/stats` care returnează date agregate pe segmente de vârstă (Studenți: 18-25, Tineri: 26-35, Adulți: 36-50, Seniori: 50+) și valorile medii pentru Sold, Venit și Cheltuieli.
+> 3. Implementează integrarea cu OpenAI API pentru a genera 'Personalized Offers' bazate pe profilul clientului (Exited status și Balance).
+> 
+> **Cerințe Frontend (Angular):**
+> 1. Dashboard Admin: Un layout cu sidebar. Dashboard-ul principal trebuie să conțină 4 carduri cu segmente de utilizatori și un grafic de tip Area Chart (folosește ngx-charts sau Chart.js) pentru evoluția financiară.
+> 2. Dashboard Client: Afișează 3 carduri principale (Sold, Cheltuieli, Venit), un tabel de tranzacții și un modal de 'Tranzacție Rapidă' (input: Recipient, Amount).
+> 3. Stil: Folosește o temă modernă, albastru-gradient, cu carduri albe și umbre soft (Glassmorphism light).
+> 
+> **Migrare:** Generați scriptul V1__init.sql pentru tabelele 'users', 'customers', 'transactions' și 'ai_nudges'."
+
+---
+
+## 4. Maparea Vizuală a Cerințelor (Bazat pe pozele tale)
+
+| Element Vizual | Sursă Date / Logică Backend |
+| :--- | :--- |
+| **Carduri Segmente (Student/Tineret)** | Query: `SELECT count(*) FROM customers WHERE age BETWEEN 18 AND 25` |
+| **Grafic Evoluție (Venit/Sold)** | Query: `SELECT date_trunc('month', created_at), avg(amount) FROM transactions GROUP BY 1` |
+| **Lista Utilizatori** | Endpoint: `GET /api/admin/users` cu paginare (Spring Data Pageable) |
+| **Buton "Get Tips"** | Trigger: Apelează `AIService` care face POST către OpenAI |
+| **Modal Tranzacție Rapidă** | Endpoint: `POST /api/transactions` cu scăderea sumei din `balance` în tabelul `customers` |
+
+### Un ultim detaliu tehnic:
+Pentru **Flyway**, asigură-te că datele din Kaggle (CSV) sunt curățate înainte de import. Dacă vrei să automatizezi asta, Spring Boot poate rula o metodă de `@EventListener(ApplicationReadyEvent.class)` care citește CSV-ul și populează tabelele dacă sunt goale.
+
+Mai ai nevoie de structura specifică a unei clase Java (Controller sau Service) pentru partea de AI?
+
+
+Acesta este **Prompt-ul Master Arhitect**. Este conceput special pentru a fi introdus într-un tool de AI coding (Antigravity, Cursor, ChatGPT) pentru a genera întreaga structură a proiectului **ANA**, respectând exact tehnologiile (Spring Boot, Angular, Flyway, PostgreSQL) și imaginile furnizate.
+
+---
+
+### 🚀 Prompt Master: ANA - Smart Banking System
+
+**Role:** Senior Full-Stack Developer & System Architect.
+**Objective:** Build a dual-platform banking application named **ANA** (Smart Banking System).
+
+#### 1. Tech Stack Requirements:
+- **Backend:** Java 17, Spring Boot 3.x, Spring Security (JWT), Spring Data JPA.
+- **Database:** PostgreSQL.
+- **Data Migration:** Flyway (SQL-based migrations).
+- **Frontend:** Angular 16+ (using Reactive Forms, HttpClient, and RxJS).
+- **AI Integration:** OpenAI API for personalized financial "nudges".
+- **External Data:** Integrate logic based on the Kaggle "Bank Customer Churn" dataset.
+
+#### 2. Database Schema (Flyway V1__init.sql):
+Generate entities and SQL for:
+- **`users`**: `id`, `email`, `password` (BCrypt), `role` (ADMIN/USER).
+- **`customers`**: Map all Kaggle fields: `external_id`, `surname`, `credit_score`, `geography`, `gender`, `age`, `tenure`, `balance`, `num_of_products`, `has_crcard`, `is_active_member`, `estimated_salary`, `is_exited`. Link to `users.id`.
+- **`transactions`**: `id`, `customer_id`, `amount`, `type` (INCOME/EXPENSE), `category`, `description`, `created_at`.
+- **`ai_recommendations`**: `id`, `customer_id`, `content` (text), `created_at`.
+
+#### 3. Backend Logic (Spring Boot):
+- **Auth:** Implement JWT Login/Register.
+- **Admin Stats Service:** 
+  - Group customers by Age: **Studenți** (18-25), **Tineri activi** (26-35), **Adulți stabili** (36-50), **Seniori activi** (51+).
+  - Calculate KPIs: Average Salary, Average Balance, and Digital Adoption Rate (based on `is_active_member`).
+- **Transaction Service:** Handle "Quick Transfer" logic (subtract from balance, create transaction record).
+- **AI Service:** Create a prompt for OpenAI: *"Based on a bank customer aged [age] with a balance of [balance] and churn risk [is_exited], generate a 1-sentence financial advice in Romanian."*
+
+#### 4. Frontend UI (Angular):
+**General Style:** Modern Glassmorphism, blue gradients (#1e3a8a to #3b82f6), white cards with soft shadows.
+
+**A. Admin Dashboard (`/admin/dashboard`):**
+- **Top Row:** 4 Cards representing the age segments with counts and average values.
+- **Middle:** An Area Chart (use `ngx-charts` or `Chart.js`) showing "Evoluție Venit / Sold / Cheltuieli pe Segmente de Vârstă".
+- **Right Sidebar:** General stats (Total Clients, Digital Clients, Mobile Adoption).
+
+**B. User Management (`/admin/users`):**
+- A table listing users with Name, Email, Phone, Created At, and Actions (Edit/Delete). Implement search and pagination.
+
+**C. Client Simulator (`/client/dashboard`):**
+- **Header:** Cards for "Sold curent", "Cheltuieli lunare", "Venit lunar".
+- **Main Section:** Transaction history table.
+- **Action:** A "Tranzacție rapidă" button that opens a Modal (Recipient, Amount).
+- **AI Section:** "Oferte personalizate" - a list of advice cards generated by the AI service.
+
+#### 5. Coding Instructions:
+- Use **DTOs** for all API requests/responses.
+- Implement **Global Exception Handling** in Spring Boot.
+- Ensure the Angular app uses **Interceptors** to attach the JWT token to requests.
+- Provide the `application.properties` for PostgreSQL and OpenAI API key placeholder.
+
+**Generate the project structure, the main entities, and the core logic for the Admin Dashboard first.**
+
+---
+
+### 📄 Document de Explicații pentru Construcție (Ghid de Implementare)
+
+Dacă vrei să construiești aplicația pas cu pas, iată cum trebuie să gândești modulele:
+
+#### Pasul 1: Importul Datelor (Flyway & Logic)
+Dataset-ul de pe Kaggle are coloana `Exited`. În aplicația ta, aceasta devine **Scorul de Risc**. 
+*   Dacă `Exited = 1`, utilizatorul este marcat cu roșu în Admin.
+*   Dacă `Exited = 0`, este un client stabil.
+
+#### Pasul 2: Segmentarea (Logica de Business)
+În backend, creează un `Enum` numit `CustomerSegment`. Folosește un `Scheduled Task` sau un `Trigger` care, la importul datelor, calculează în ce categorie intră fiecare client bazat pe `age`. Aceasta este baza pentru graficul din poza ta ("Statistici Segmente Clienți").
+
+#### Pasul 3: Arhitectura Dashboard-ului (Frontend)
+Pentru a obține aspectul din poze:
+*   **Sidebar-ul:** Trebuie să fie fix (stânga), cu fundal albastru închis/gradient.
+*   **Cardurile de Sus:** Folosește un `*ngFor` pentru a randa cele 4 categorii (Studenți, Tineri, Adulți, Seniori).
+*   **Integrarea AI:** Când utilizatorul apasă "Get Tips", Angular trimite `customerId` către Spring Boot. Spring Boot ia datele financiare (Balance, Age) și întreabă OpenAI: *"Ce sfat îi dăm acestui om?"*. Răspunsul este salvat în baza de date și afișat în UI.
+
+#### Pasul 4: Calculul KPI-urilor
+*   **Digital Adoption:** Se calculează în backend: `(count(active_members) / count(total_users)) * 100`.
+*   **Sold Mediu:** `AVG(balance)` grupat după segmentul de vârstă.
+
+Această structură îți garantează că aplicația nu va fi doar un tabel de date, ci un **sistem inteligent** care simulează comportamentul unei bănci moderne, exact cum ai descris platforma **ANA**.
